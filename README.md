@@ -2,6 +2,8 @@
 
 Open-source **companion skill for the searchVIU MCP server** — `list_projects`, `list_reports` and `get_report` over the searchVIU crawl data warehouse. Load it into any MCP-capable AI agent (Claude, Cursor, Codex, n8n, etc.) alongside a connected searchVIU MCP.
 
+Part of the [Open Skill Library](https://github.com/rebelytics/one-skill-to-rule-them-all/blob/main/OPEN-SKILL-LIBRARY.md), the open-source agent skills maintained with Task Observer.
+
 ## What this skill does
 
 Field-tested guidance for querying the report-wrapper API: the mental model (a thin wrapper over saved report widgets, bounded by the report inventory), how to discover what exists before asserting it doesn't, the crawl-scope rules, `totalRows` as the counting primitive and its units, why aggregate widgets recompute inside the filter, facet self-exclusion, field semantics, the operator set and the range arithmetic that substitutes for the missing ones, bulk extraction, troubleshooting, and a pre-flight checklist to run before delivering any figure.
