@@ -205,16 +205,42 @@ report layer the server carries a passthrough to the platform's REST API
 unreachable through any report, run `search_tools` with a few keywords for
 the question before concluding anything — the top hits carry their input
 schemas, so `invoke_api_tool` can follow directly. **A widget-level
-`Widget does not have a data source configured` error is a custom widget
-backed by its own endpoint, not an empty report**: the data exists and the
-endpoint behind the widget answers. Observed on one project at last
-verification: a global link-details report errored on its custom widget,
-`search_tools` on "link details inlinks outlinks url" returned the endpoint
-behind it, and the endpoint answered the question the report could not.
-Known endpoints:
+`Widget does not have a data source configured` error has two causes;
+read the widget's `dataSourceId` in `get_report` before choosing the
+remedy.**
 
-- `get_link_graph_url_details` ✅ — for one URL and a link direction:
-  history across recent crawls, counts grouped by second-level directory,
+- **`dataSourceId: null` — an unconfigured widget.** Its columns and
+  filters survive; only the source is missing. Repair it in the report
+  editor by picking the source whose fields match the widget's columns: a
+  wrong source errors with the fields it lacks, so the error names the
+  mismatch. "Apply Configuration" saves at once, and a `get_report`
+  read-back shows the new `dataSourceId`. Observed on one project at last
+  verification, with this source map (confirm it in the registry, route
+  2): `crawldata` is the raw crawl table (no `crawl_name`,
+  `segment_pagetype` or `inlink_count`); `searchviu_crawl_v2` is the
+  enriched URL source for the full crawls; `searchviu_crawl_v2_daily`
+  holds the daily crawls, so a report on one cannot see the other's crawls.
+- **`dataSourceId` set — a custom widget backed by its own endpoint**, not
+  an empty report: the data exists and the endpoint behind the widget
+  answers. Observed on one project at last verification: a global
+  link-details report errored on its custom widget, `search_tools` on
+  "link details inlinks outlinks url" returned the endpoint behind it, and
+  the endpoint answered the question the report could not.
+
+**When a recorded endpoint name stops resolving, browse the category
+before concluding the capability is gone:** `list_api_categories`, then
+`list_tools_in_category` on the matching category, then the report
+widget's own drill-down (`post_widgets_id_row_details`). Record the working
+name once found. Known endpoints:
+
+- `get_link_graph_url_details` — **name not resolvable at last check**:
+  `invoke_api_tool` returned `Unknown tool`, and `search_tools` queries on
+  link-graph URL details did not surface it (observed on one project). Use
+  the browse order above, starting from the link-graph category, then the
+  global internal-linking report's custom widget through
+  `post_widgets_id_row_details`. When it last resolved (✅), it took one
+  URL and a link direction and returned history across recent crawls,
+  counts grouped by second-level directory,
   per-linking-page rows with `limit`/`offset`, added/removed rows against a
   compare crawl, and a click path. Read its rows with the field semantics
   in §10 before naming a link to a user. Paging past the first page ⬜ —
@@ -233,7 +259,10 @@ Known endpoints:
   It caps at 1,000 rows with no offset — page it by range subdivision
   (§11). An over-budget response is truncated (`_truncated`,
   `_originalRowCount`) unless `maxChars` is raised, after which it
-  overflows to a file (§12).
+  overflows to a file (§12). On `searchviu_crawl_v2` it answered a
+  before/after crawl-depth comparison a report's baked-in filters could
+  not; on the `link_graph_links` source a `url_to in [...]` query returned
+  a bare 500 (both observed on one project at last verification).
 - `post_widgets_id_row_details` ⬜ — vendor-described row drill-down for a
   report widget; not yet exercised.
 
@@ -244,4 +273,5 @@ entry can be promoted.
 internal-linking report has no `url_to` field: a `url_to` filter on it is
 dropped in silence (route 3 caveat), so it cannot name the pages that link
 to a given URL — observed on one project at last verification. Ask that
-question of `get_link_graph_url_details` (route 4) instead.
+question of the link-graph endpoint (route 4, and its fallback order when
+the name does not resolve) instead.

@@ -94,8 +94,13 @@ user agent and once with a search-engine bot user agent, reading the first
 hop's status. The failure shape: a set of legacy `http://` product URLs
 recorded at 307 across consecutive crawls answered 301 live to both
 user agents, so the ticket point "fix the 307s" would have asked a dev team
-to repair a redirect that was already correct; what produces the crawler's
-307 is not established (the crawler's own scheme upgrade is one candidate).
+to repair a redirect that was already correct. **Read the row's
+`crawl_response_headers` before reporting a crawler-recorded status as the
+site's:** a header block that is only the status line (`status: 307`)
+was produced by the crawler itself, since every real response from a site
+carries its server's or CDN's headers. Report such a status as a question
+for the crawler, not a site finding (observed on one project at last
+verification, against sample rows carrying a full CDN header set).
 The wider scope: **any renderer-recorded value** — a JavaScript console
 error, a failed request, a rendered-vs-raw difference — is reproduced once
 in a clean browser that starts from the same empty state (no cookies, no
@@ -145,7 +150,10 @@ from the raw source (§3, route 4).
 crawl failure. Pages carrying it were fetched successfully and returned
 200. The same field can be typed differently across data sources, and
 **the labelled variant is the place to resolve a sentinel's meaning** —
-one call against the string-typed source decodes it definitively. When a
+one call against the string-typed source decodes it definitively. On the
+string-typed `searchviu_crawl_v2`, an aggregate such as `min` over
+`crawl_depth` sorts as text, so it returns a digit whenever any row is
+linked: cast or filter out the sentinel before aggregating. When a
 numeric field carries an obviously out-of-range value, look for a second
 representation of the same field before inventing an interpretation: a
 plausible guess about a sentinel is agreed to once and then silently
@@ -190,7 +198,13 @@ Three riders that make the flag — and every inlink count — usable:
   URLs are in the XML sitemap, and the rest are deliberately unlinked items
   such as promotions. An independent inventory of what *should* be linked
   is required to make the flag mean anything — the data source usually
-  carries one (`xml_sitemap_contains_url`).
+  carries one (`xml_sitemap_contains_url`). **Positive-control that field
+  per crawl before comparing it across crawls:** count its `true` rows
+  against the known sitemap size, because it (and `ecom_not_in_sitemap`)
+  can be unpopulated on an older crawl, where `false` on every URL reads
+  as "not in the sitemap" (observed on one project at last verification).
+  Where a crawl has no `true` rows, compare on URL filters or an archived
+  sitemap instead.
 
 **A link-details row is one linking page, not one link.**
 `get_link_graph_url_details` (Discovery route 4) returns one row per linking
