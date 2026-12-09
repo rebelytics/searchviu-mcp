@@ -2,11 +2,11 @@
 
 Part of the **searchviu-mcp** skill (CC BY 4.0 — Eoghan Henn and contributors). Section numbers are global across `SKILL.md` and `references/` — the section map in `SKILL.md` says where each § lives.
 
-**Load trigger:** Read before concluding that a report, a data class or a field does not exist — an empty `list_reports`, a question about the platform's inputs rather than its report output, a widget error from `get_report`, any first call through the REST passthrough, or any need to know which fields a data source can be filtered on. Also holds how to harvest global report ids.
+**Load trigger:** Read before concluding that a report, a data class or a field does not exist — an empty `list_reports`, a question about the platform's inputs rather than its report output, a widget error from `get_report`, any first call through the REST passthrough, any need to know which fields a data source can be filtered on, or any full-text search of page content. Also holds how to harvest global report ids and the scope rule for page text.
 
 ## Contents
 
-- 3. Discovery — establishing what exists before asserting it doesn't (routes 1–4; route 4 is the REST passthrough)
+- 3. Discovery — establishing what exists before asserting it doesn't (routes 1–4; route 1 also holds the Content Search full-text route; route 4 is the REST passthrough)
 
 ---
 
@@ -71,6 +71,40 @@ Being global, each of these runs against **any** project by swapping
   text — on a mid-sized set ~6 MB, which overflows into a tool-results file.
   That overflow is the correct outcome here (see bulk extraction below), and
   it is what puts the answer text somewhere it can be parsed.
+
+**The Content Search global report is the full-text route through
+`get_report`.** Harvest its id from the sidebar like the others; `list_reports`
+does not list it. Pass `projectId` and a `like` filter on one of its two text
+scopes, and the totals drop from the whole crawl to the matching set (observed
+on one project at last verification). Unlike the crawl-scope rule (§4), this
+report applies the latest completed crawl by default and names it in the
+response's `appliedDefaultFilters`: state that crawl beside every count. Three
+limits:
+
+- `like` is substring-only (§11), so a short or whole-word term over-matches.
+  Confirm each hit with a second pass over the text itself — the stored crawl
+  HTML (a page's `capture_ref` fed to `get_crawls_projectId_page_html`) or the
+  live-source texts in route 4. In that pass, use letter-class boundaries
+  (`(?<!\p{L})term(?!\p{L})` with the `u` flag), since JavaScript's `\b` is
+  ASCII-only and never matches beside an accented letter.
+- The table's `search_excerpt` column comes back null through the MCP, so the
+  API does not say where in the page the term sits.
+- The `site_language` facet self-excludes (§9): it keeps listing every
+  language while the table is filtered to one.
+
+**Run both text scopes; the difference between them is a finding.** The two
+scopes are `main_text` (the UI's "Extracted content", the default) and
+`page_text` ("Full page text"). Main content alone misses real mentions in
+author and contact cards, expandable profile text, related-content lists and
+chapter navigation. Full page text alone counts every template mention in
+navigation and footers. So run both, then classify the rows found only in
+full page text as template text or real content. This rule holds on every
+route to the same text: the UI search (§17) and the live `content_search`
+source (route 4). Two limits apply to all three routes. A text index can omit
+documents: PDFs were absent from it on one project at last verification, so
+no hit in Content Search is no evidence that a PDF is clean; fetch and
+extract the PDFs separately. And test one filter with a known-present term
+before reading any zero.
 
 **2. The MCP reads report *output*; the platform's UI describes its
 *inputs*.** This MCP wraps saved reports. It cannot see the platform's
@@ -263,6 +297,16 @@ name once found. Known endpoints:
   before/after crawl-depth comparison a report's baked-in filters could
   not; on the `link_graph_links` source a `url_to in [...]` query returned
   a bare 500 (both observed on one project at last verification).
+  Two sources answer full-text and per-URL metadata questions, observed on
+  one project at last verification. **`content_search`** returns `main_text`
+  and `page_text` per URL, filtered by a `url` `in` list or `starts_with`;
+  with `maxChars` raised to its maximum of 2,000,000, text-heavy pages fit
+  about 80 to a call before `_truncated`, so batch the URL list. Read its
+  texts with the scope rule (route 1) and the text traps in §10.
+  **`searchviu_crawl_v2`** returns title, meta description, H1, word count,
+  canonical and robots tag; `indexable_status` and `crawl_http_status`
+  return a bare 500 there, because the report derives them, and PDFs are
+  absent from it.
 - `post_widgets_id_row_details` ⬜ — vendor-described row drill-down for a
   report widget; not yet exercised.
 

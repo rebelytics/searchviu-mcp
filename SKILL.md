@@ -5,7 +5,7 @@ license: CC-BY-4.0
 metadata:
   author: Eoghan Henn and contributors
   source: https://github.com/rebelytics/searchviu-mcp
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # searchVIU MCP — Companion Skill
@@ -100,11 +100,11 @@ wrong output this skill exists to prevent. If you notice an episode was
 handled without its reference loaded, treat that as a failure to report, not
 a shortcut that worked.
 
-- `references/discovery.md` (§3) — **read before concluding that a report, a data class or a field does not exist — an empty `list_reports`, a question about the platform's inputs rather than its report output, a widget error from `get_report`, any first call through the REST passthrough, or any need to know which fields a data source can be filtered on. Also holds how to harvest global report ids.**
+- `references/discovery.md` (§3) — **read before concluding that a report, a data class or a field does not exist — an empty `list_reports`, a question about the platform's inputs rather than its report output, a widget error from `get_report`, any first call through the REST passthrough, any need to know which fields a data source can be filtered on, or any full-text search of page content. Also holds how to harvest global report ids and the scope rule for page text.**
 - `references/scope-and-counting.md` (§4–§6) — **read before the first crawl-scoped `get_report` call of a task, and before quoting any count, total or aggregate-widget value — the crawl-date rules, `totalRows` as the COUNT primitive and its units, call serialisation, multi-section reports, and why aggregates recompute inside the filter.**
-- `references/reading-reports.md` (§7–§10) — **read before interpreting a share, ratio or rating column, a report's name or description, a facet list, a sentinel value, an inlink count, a link-details row, a status, schema-type or GSC-click column, a multi-value cell, or an extraction field used as a join or grouping key — before reading dates off an AI Monitoring row — and before a crawler-recorded status code, console error or rendering difference is reported as a site defect.**
+- `references/reading-reports.md` (§7–§10) — **read before interpreting a share, ratio or rating column, a report's name or description, a facet list, a sentinel value, an inlink count, a link-details row, a status, schema-type or GSC-click column, a multi-value cell, stored page text (`main_text`, `page_text`), or an extraction field used as a join or grouping key — before reading dates off an AI Monitoring row — and before a crawler-recorded status code, console error or rendering difference is reported as a site defect.**
 - `references/operators-and-extraction.md` (§11–§12) — **read before designing a filter that needs negation, OR, case sensitivity, prefix exclusion or paging past the 1,000-row cap, and before any bulk pull meant for programmatic processing or any export validated by its row count.** Also holds the crawl-name filter patterns and the pull-to-file-then-jq workflow.
-- `references/troubleshooting.md` (§14–§15) — **read when the UI and the API disagree on a number, on any `Server not initialized` or `This project is not released for MCP access` error, and when a performance column (clicks, sessions, revenue) returns labels instead of numbers or cannot be filtered — before retrying anything.**
+- `references/troubleshooting.md` (§14–§15, §17) — **read when the UI and the API disagree on a number, on any `Server not initialized` or `This project is not released for MCP access` error, and when a performance column (clicks, sessions, revenue) returns labels instead of numbers or cannot be filtered — before retrying anything. Also read when MCP access to a project is gone but the web UI still opens it.**
 
 ## Section map — where each § lives
 
@@ -131,6 +131,7 @@ this table.
 | 14 | UI and API disagree — reconcile, and suspect the newest config first | `references/troubleshooting.md` |
 | 15 | Troubleshooting — `Server not initialized` is session loss, not a blip | `references/troubleshooting.md` |
 | 16 | Pre-flight verification — run before delivering any figure | `SKILL.md` |
+| 17 | When the MCP can't reach a project — the UI export route | `references/troubleshooting.md` |
 
 ## 13. Epistemics for querying an opaque API
 

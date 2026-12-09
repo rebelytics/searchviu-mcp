@@ -1,13 +1,14 @@
-# UI/API disagreements and troubleshooting (§14–§15)
+# UI/API disagreements, troubleshooting and the UI export route (§14–§15, §17)
 
 Part of the **searchviu-mcp** skill (CC BY 4.0 — Eoghan Henn and contributors). Section numbers are global across `SKILL.md` and `references/` — the section map in `SKILL.md` says where each § lives.
 
-**Load trigger:** Read when the UI and the API disagree on a number, on any `Server not initialized` or `This project is not released for MCP access` error, and when a performance column (clicks, sessions, revenue) returns labels instead of numbers or cannot be filtered — before retrying anything.
+**Load trigger:** Read when the UI and the API disagree on a number, on any `Server not initialized` or `This project is not released for MCP access` error, and when a performance column (clicks, sessions, revenue) returns labels instead of numbers or cannot be filtered — before retrying anything. Also read when MCP access to a project is gone but the web UI still opens it.
 
 ## Contents
 
 - 14. UI and API disagree — reconcile, and suspect the newest config first
 - 15. Troubleshooting — `Server not initialized` is session loss, not a blip
+- 17. When the MCP can't reach a project — the UI export route
 
 ---
 
@@ -68,8 +69,8 @@ hand the user the release URL from `mcpAccessHint` (the gate is an admin
 action inside the platform UI, which nothing in this MCP can perform), and
 resume once they confirm. Do not spend retries, tool-list refreshes or a
 new task on it — none of those touch a setting on the project.
-While a project stays unreleased the platform UI is the remaining route.
-Its URL-history compare renders in a Monaco diff editor whose DOM is
+While a project stays unreleased the platform UI is the remaining route
+(§17). Its URL-history compare renders in a Monaco diff editor whose DOM is
 virtualised: read the two editor models, and batch many URLs through
 hidden same-origin frames, rather than scraping the rendered lines
 (`conversation-defaults`, browser-automation reference, "A Monaco diff
@@ -88,3 +89,39 @@ ask the project admin which level is set before treating it as a data or
 filter problem; the fix is a settings change on their side, not a different
 query. The exact row and error shapes under Levels are not yet observed —
 record them when first seen.
+
+## 17. When the MCP can't reach a project — the UI export route
+
+Losing MCP access to a project is not losing its data. A user who can still
+open the project in the web UI, even view-only, can export every table the
+reports show, and each table states its own row count. Observed on one
+project at last verification: every data class an earlier MCP pull had
+covered was reachable this way, with row counts matching the UI totals.
+
+- **Export per table, not per report.** Each table has its own "Export data"
+  button, hidden until hover, to the right of the table's search box. It
+  offers CSV, Excel or Google Sheets. The download icon at the top right of
+  the report produces only a PDF snapshot of the page.
+- **The per-table count is the completeness check.** Compare each export's
+  row count with the table's "Showing N of N" before using the file.
+- **Build the URL instead of clicking.** Report state lives in the `?f=` URL
+  parameter as JSON filter objects: a Content Search filter carries its mode,
+  the term group and its `search_scope`; a URL-inventory filter carries a text
+  search on `url_complete`. Read one URL set up by hand, then generate the
+  rest.
+- **Content Search scopes:** run both and classify the difference (§3,
+  route 1). In the UI the scope switch changes `search_scope` and the field
+  of the first filter together.
+- **Behaviours that cost a rerun:**
+  - A Content Search any-group of many terms can render the chart and fail
+    the table ("Error loading table"). Split the terms into groups of a few.
+  - A table's CSV export can ignore the table's search filter and export
+    every row. Apply the filter to the file afterwards.
+  - Link Details takes one URL through `url_complete` with `eq`; `contains`
+    errors.
+  - Chrome saves only the first export download of each tab and drops
+    later ones without notice. Open a fresh tab for each export, including a
+    one-off blob download.
+- **Never capture the app's auth headers to rebuild an API path.**
+  Intercepting the app's own requests to reuse its token is not a sanctioned
+  route, and the per-table export makes it unnecessary.

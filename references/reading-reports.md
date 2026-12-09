@@ -2,7 +2,7 @@
 
 Part of the **searchviu-mcp** skill (CC BY 4.0 — Eoghan Henn and contributors). Section numbers are global across `SKILL.md` and `references/` — the section map in `SKILL.md` says where each § lives.
 
-**Load trigger:** Read before interpreting a share, ratio or rating column, a report's name or description, a facet list, a sentinel value, an inlink count, a link-details row, a status, schema-type or GSC-click column, a multi-value cell, or an extraction field used as a join or grouping key — before reading dates off an AI Monitoring row — and before a crawler-recorded status code, console error or rendering difference is reported as a site defect.
+**Load trigger:** Read before interpreting a share, ratio or rating column, a report's name or description, a facet list, a sentinel value, an inlink count, a link-details row, a status, schema-type or GSC-click column, a multi-value cell, stored page text (`main_text`, `page_text`), or an extraction field used as a join or grouping key — before reading dates off an AI Monitoring row — and before a crawler-recorded status code, console error or rendering difference is reported as a site defect.
 
 ## Contents
 
@@ -233,6 +233,26 @@ and a keyword can match in the page-URL column as easily as in the extracted
 value. Confirm which column each match falls in, and when results are
 unexpectedly absent, re-search with a broader or narrower pattern before
 concluding the value does not occur.
+
+**Stored page text carries three traps** (the `content_search` texts, §3
+route 4; observed on one project at last verification):
+
+- **`main_text` can fall back to the whole page.** On a minority of pages
+  the extracted content includes the navigation, recognisable by a text that
+  starts with the skip link. A main-versus-template split therefore needs a
+  boilerplate-line filter. Normalise Markdown bullets before counting lines,
+  and count line frequency on non-parameter URLs only, since many parameter
+  copies of one page would turn that page's own content into "template".
+- **Adjacent options can run together with no separator.** A form dropdown's
+  options arrive as one string (`…NorwayOmanPakistan…`), so a word-boundary
+  regex silently misses the term inside it. Before trusting any stricter
+  matcher, run it against the report's own `like` match set (§3 route 1) as
+  a positive control. A zero from the stricter matcher is a claim about the
+  matcher until the control agrees.
+- **`simhash_near_duplicate_count` is site-wide.** It counts near-duplicates
+  across the whole crawl, so shared boilerplate dominates it and every page
+  of a template scores high. It cannot answer whether pages within a chosen
+  set duplicate each other.
 
 **Extraction fields used as join or grouping keys must be probed across
 markets before any cross-market report is built on them.** An extraction
