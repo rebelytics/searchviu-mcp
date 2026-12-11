@@ -72,9 +72,8 @@ new task on it — none of those touch a setting on the project.
 While a project stays unreleased the platform UI is the remaining route
 (§17). Its URL-history compare renders in a Monaco diff editor whose DOM is
 virtualised: read the two editor models, and batch many URLs through
-hidden same-origin frames, rather than scraping the rendered lines
-(`conversation-defaults`, browser-automation reference, "A Monaco diff
-viewer").
+hidden same-origin frames, rather than scraping the rendered lines,
+which hold only the part of the diff in view.
 
 **A release carries a second, finer gate that produces no error at all.**
 The same settings page holds a "Performance data" level — Off, Levels

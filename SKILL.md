@@ -5,7 +5,7 @@ license: CC-BY-4.0
 metadata:
   author: Eoghan Henn and contributors
   source: https://github.com/rebelytics/searchviu-mcp
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # searchVIU MCP — Companion Skill
